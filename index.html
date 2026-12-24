@@ -21,6 +21,7 @@
   p { margin: 0; color: #6a6880; }
   a { display: inline-block; background: #5b5a94; color: #fff; text-decoration: none; font-weight: 700; padding: 14px 28px; border-radius: 999px; }
   .tips { font-size: .9rem; max-width: 300px; }
+  #stanna { font: inherit; font-weight: 600; color: #5b5a94; background: #fff; border: 1.5px solid #5b5a94; border-radius: 999px; padding: 12px 24px; min-height: 44px; }
 </style>
 </head>
 <body>
@@ -40,7 +41,21 @@
     try { sedd = sessionStorage.getItem('alltidredo-sedd') === '1'; } catch (e) {}
     try { var n = performance.getEntriesByType('navigation')[0]; omladdad = !!n && (n.type === 'reload' || n.type === 'back_forward'); } catch (e) {}
     if (/[?&]hem=1/.test(location.search) && !sedd && !omladdad) {
-      location.replace(document.getElementById('oppna').href);
+      // Två sekunders paus med en Stanna-knapp: Safari kan minnas adressen med ?hem=1,
+      // och då måste man kunna stoppa hoppet för att hinna lägga sidan på hemskärmen.
+      var mal = document.getElementById('oppna').href;
+      var tips = document.querySelector('.tips');
+      // Öppnad från ikonen på en iPhone (eget fönster): ingen väntan. I en vanlig flik: 5 sekunder.
+      var franIkon = window.navigator.standalone === true;
+      if (franIkon) { location.replace(mal); return; }
+      var klocka = setTimeout(function () { location.replace(mal); }, 5000);
+      var gammalt = tips.innerHTML;
+      tips.innerHTML = 'Öppnar appen …<br><br><button type="button" id="stanna">Stanna här</button>';
+      document.getElementById('stanna').addEventListener('click', function () {
+        clearTimeout(klocka);
+        tips.innerHTML = gammalt;
+        try { sessionStorage.setItem('alltidredo-sedd', '1'); } catch (e) {}
+      });
       return;
     }
     try { sessionStorage.setItem('alltidredo-sedd', '1'); } catch (e) {}
