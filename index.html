@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alltid redo</title>
+<meta name="apple-mobile-web-app-title" content="Alltid redo">
+<meta name="application-name" content="Alltid redo">
+<meta name="theme-color" content="#5b5a94">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: #f2f1f7; color: #2d2b45; font: 17px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  img { width: 128px; height: 128px; border-radius: 28px; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  p { margin: 0; color: #6a6880; }
+  a { display: inline-block; background: #5b5a94; color: #fff; text-decoration: none; font-weight: 700; padding: 14px 28px; border-radius: 999px; }
+  .tips { font-size: .9rem; max-width: 300px; }
+</style>
+</head>
+<body>
+  <img src="ikon-192.png" alt="S:t Tomas Scoutkår">
+  <h1>Alltid redo</h1>
+  <p>S:t Tomas Scoutkår</p>
+  <a id="oppna" href="https://script.google.com/macros/s/AKfycbx9jh6Mwx_Be-zNn0RP2hNBbJdNWiGJ72bylMkMYXKgX39vVRt_bKg7HeBtQ0sfaToq/exec">Öppna appen</a>
+  <p class="tips"><b>Lägg på hemskärmen först:</b><br>iPhone: Dela-knappen → Lägg till på hemskärmen.<br>Android: menyn ⋮ → Lägg till på startskärmen.</p>
+<script>
+  // Första besöket på den här mobilen: sidan stannar, så att man hinner lägga den på hemskärmen.
+  // Alla besök efter det (t.ex. tryck på ikonen): gå direkt vidare till appen.
+  // Med ?stanna i adressen stannar sidan alltid.
+  (function () {
+    var varitHar = false;
+    try { varitHar = localStorage.getItem('alltidredo-start') === '1'; localStorage.setItem('alltidredo-start', '1'); } catch (e) { /* utan minne stannar sidan varje gång */ }
+    if (varitHar && !/[?&]stanna/.test(location.search)) {
+      location.replace(document.getElementById('oppna').href);
+    }
+  })();
+</script>
+</body>
+</html>
