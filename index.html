@@ -30,14 +30,14 @@
   <a id="oppna" href="https://script.google.com/macros/s/AKfycbx9jh6Mwx_Be-zNn0RP2hNBbJdNWiGJ72bylMkMYXKgX39vVRt_bKg7HeBtQ0sfaToq/exec">Öppna appen</a>
   <p class="tips"><b>Lägg på hemskärmen först:</b><br>iPhone: Dela-knappen → Lägg till på hemskärmen.<br>Android: menyn ⋮ → Lägg till på startskärmen.</p>
 <script>
-  // Första besöket på den här mobilen: sidan stannar, så att man hinner lägga den på hemskärmen.
-  // Alla besök efter det (t.ex. tryck på ikonen): gå direkt vidare till appen.
-  // Med ?stanna i adressen stannar sidan alltid.
+  // Vanlig länk: sidan stannar alltid, så att man kan lägga den på hemskärmen (annars sparas Googles sida, utan loggan).
+  // Medan sidan visas byts adressen till ?hem=1. Det är den adressen som hamnar bakom ikonen,
+  // och när sidan öppnas med den går den direkt vidare till appen.
   (function () {
-    var varitHar = false;
-    try { varitHar = localStorage.getItem('alltidredo-start') === '1'; localStorage.setItem('alltidredo-start', '1'); } catch (e) { /* utan minne stannar sidan varje gång */ }
-    if (varitHar && !/[?&]stanna/.test(location.search)) {
+    if (/[?&]hem=1/.test(location.search)) {
       location.replace(document.getElementById('oppna').href);
+    } else {
+      try { history.replaceState(null, '', location.pathname + '?hem=1'); } catch (e) { /* då öppnar ikonen den här sidan, och man trycker Öppna appen */ }
     }
   })();
 </script>
