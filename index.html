@@ -8,7 +8,7 @@
 <meta name="application-name" content="Alltid redo">
 <meta name="theme-color" content="#5b5a94">
 <meta name="robots" content="noindex">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://sttomasscout-app.github.io/alltidredo/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -33,12 +33,18 @@
   // Vanlig länk: sidan stannar alltid, så att man kan lägga den på hemskärmen (annars sparas Googles sida, utan loggan).
   // Medan sidan visas byts adressen till ?hem=1. Det är den adressen som hamnar bakom ikonen,
   // och när sidan öppnas med den går den direkt vidare till appen.
+  // Har sidan redan visats i den här fliken (omladdning, bakåt) stannar den också, annars hoppar den
+  // till Google mitt i sparandet och ikonen blir en bokstav.
   (function () {
-    if (/[?&]hem=1/.test(location.search)) {
+    var sedd = false, omladdad = false;
+    try { sedd = sessionStorage.getItem('alltidredo-sedd') === '1'; } catch (e) {}
+    try { var n = performance.getEntriesByType('navigation')[0]; omladdad = !!n && (n.type === 'reload' || n.type === 'back_forward'); } catch (e) {}
+    if (/[?&]hem=1/.test(location.search) && !sedd && !omladdad) {
       location.replace(document.getElementById('oppna').href);
-    } else {
-      try { history.replaceState(null, '', location.pathname + '?hem=1'); } catch (e) { /* då öppnar ikonen den här sidan, och man trycker Öppna appen */ }
+      return;
     }
+    try { sessionStorage.setItem('alltidredo-sedd', '1'); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + '?hem=1'); } catch (e) { /* då öppnar ikonen den här sidan, och man trycker Öppna appen */ }
   })();
 </script>
 </body>
